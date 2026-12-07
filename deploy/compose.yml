@@ -45,7 +45,10 @@ services:
 
   web:
     image: bestellportal-web:latest
-    build: ./src/frontend
+    build:
+      context: ./src/frontend
+      args:
+        NEXT_PUBLIC_DEMO_MODE: "true"
     restart: unless-stopped
     read_only: true
     tmpfs: [/tmp, /app/.next/cache]
