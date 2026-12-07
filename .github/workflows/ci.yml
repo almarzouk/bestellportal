@@ -1,0 +1,140 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (Lint, Typen, Tests)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bestellportal
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: bestellportal_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U bestellportal" --health-interval 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: api
+    env:
+      TEST_DATABASE_URL: postgres://bestellportal:ci-only@localhost:5432/bestellportal_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+
+  web:
+    name: Web (Lint, Typen, Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx eslint src e2e --max-warnings=0
+      - run: npm run typecheck
+      - run: npm run build
+
+  e2e:
+    name: End-to-End (Playwright + axe)
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bestellportal
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: bestellportal
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U bestellportal" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://bestellportal:ci-only@localhost:5432/bestellportal
+      JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0123456789 # gitleaks:allow
+      APP_ORIGIN: http://localhost:3310
+      COOKIE_SECURE: "false"
+      DEMO_MODE: "true"
+      SEED_STAFF_PASSWORD: CI-Intern-Passwort-2026 # gitleaks:allow (nur CI)
+      E2E_PASSWORD: CI-Intern-Passwort-2026 # gitleaks:allow (nur CI)
+      ERP_MOCK_URL: http://127.0.0.1:4311
+      LOG_LEVEL: warn
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: API bauen, migrieren, Demodaten
+        working-directory: api
+        run: |
+          npm ci
+          npm run build
+          node dist/db/migrate.js
+          node dist/seed/run.js
+      - name: API und ERP-Simulation starten
+        working-directory: api
+        run: |
+          nohup node dist/server.js > api.log 2>&1 &
+          nohup node dist/erp-mock/server.js > erp.log 2>&1 &
+          npx --yes wait-on -t 60000 http://127.0.0.1:4310/api/v1/health
+      - name: Web bauen und starten
+        working-directory: frontend
+        env:
+          API_URL: http://127.0.0.1:4310
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run build
+          nohup npm start > web.log 2>&1 &
+          npx --yes wait-on -t 60000 http://127.0.0.1:3310/login
+      - name: Playwright
+        working-directory: frontend
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            api/api.log
+            frontend/web.log
+          retention-days: 7
+
+  secrets:
+    name: Geheimnis-Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,51 @@
+# Komplettes System lokal: docker compose up --build
+# Danach einmalig Demodaten: docker compose run --rm api node dist/seed/run.js
+name: bestellportal
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bestellportal
+      POSTGRES_PASSWORD: bestellportal-local
+      POSTGRES_DB: bestellportal
+    volumes: [pg_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bestellportal"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./api
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://bestellportal:bestellportal-local@postgres:5432/bestellportal
+      JWT_SECRET: local-docker-secret-change-me-0123456789abcdef # gitleaks:allow (nur lokal)
+      APP_ORIGIN: http://localhost:3310
+      COOKIE_SECURE: "false"
+      DEMO_MODE: "true"
+      SEED_STAFF_PASSWORD: Lokal-Intern-2026 # gitleaks:allow (nur lokal)
+      ERP_MOCK_URL: http://erp:4311
+    ports: ["4310:4310"]
+
+  erp:
+    build: ./api
+    command: ["node", "dist/erp-mock/server.js"]
+    environment:
+      ERP_MOCK_PORT: "4311"
+      ERP_MOCK_HOST: 0.0.0.0
+      API_URL: http://api:4310
+
+  web:
+    build:
+      context: ./frontend
+      args: { API_URL: "http://api:4310" }
+    environment:
+      PORT: "3310"
+    depends_on: [api]
+    ports: ["3310:3310"]
+
+volumes:
+  pg_data: {}

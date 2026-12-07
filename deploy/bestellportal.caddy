@@ -1,0 +1,16 @@
+# Nach /opt/infra/caddy/sites/bestellportal.caddy kopieren und den Hostnamen setzen.
+# Ein Ursprung: /api geht direkt an die API, alles andere an Next.js.
+bestellportal.82-29-179-157.sslip.io {
+	import security_headers
+	request_body {
+		max_size 3MB
+	}
+	handle /api/* {
+		encode zstd gzip
+		reverse_proxy bestellportal-api:4310
+	}
+	handle {
+		encode zstd gzip
+		reverse_proxy bestellportal-web:3000
+	}
+}

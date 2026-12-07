@@ -1,0 +1,62 @@
+# Produktion auf einem VPS hinter einem gemeinsamen Caddy (Docker-Netz "edge")
+# mit gemeinsamem PostgreSQL 16 auf diesem Netz. Geheimnisse stehen nur in .env
+# neben dieser Datei auf dem Server, nie im Repository.
+# Hintergrundjobs (Webhooks, Erinnerungen, nächtlicher Demo-Reset) laufen ohne Redis im API-Prozess.
+name: bestellportal
+
+services:
+  api:
+    image: bestellportal-api:latest
+    build: ./src/api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "4310"
+      ERP_MOCK_URL: http://bestellportal-erp:4311
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks:
+      default: {}
+      edge:
+        aliases: [bestellportal-api]
+    mem_limit: 256m
+
+  erp:
+    image: bestellportal-api:latest
+    command: ["node", "dist/erp-mock/server.js"]
+    restart: unless-stopped
+    environment:
+      ERP_MOCK_PORT: "4311"
+      ERP_MOCK_HOST: 0.0.0.0
+      API_URL: http://bestellportal-api:4310
+      ERP_WEBHOOK_SECRET: ${ERP_WEBHOOK_SECRET:-}
+      ERP_MOCK_API_KEY: ${ERP_MOCK_API_KEY:-}
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks:
+      default:
+        aliases: [bestellportal-erp]
+    mem_limit: 96m
+    depends_on: [api]
+
+  web:
+    image: bestellportal-web:latest
+    build: ./src/frontend
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp, /app/.next/cache]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks:
+      default: {}
+      edge:
+        aliases: [bestellportal-web]
+    mem_limit: 256m
+
+networks:
+  edge:
+    external: true
