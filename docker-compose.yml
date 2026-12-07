@@ -33,6 +33,8 @@ services:
   erp:
     build: ./api
     command: ["node", "dist/erp-mock/server.js"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4311/health"]
     environment:
       ERP_MOCK_PORT: "4311"
       ERP_MOCK_HOST: 0.0.0.0
