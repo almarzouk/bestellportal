@@ -1,0 +1,11 @@
+{
+  "name": "BestellPortal Außendienst",
+  "short_name": "Außendienst",
+  "start_url": "/aussendienst",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f7f6",
+  "theme_color": "#0b6b62",
+  "lang": "de",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
