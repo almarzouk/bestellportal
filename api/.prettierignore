@@ -3,3 +3,4 @@ drizzle
 node_modules
 .localdb*
 coverage
+openapi.json
