@@ -26,8 +26,8 @@ Browser ──HTTPS──▶ Caddy ──/api/*──▶ API (Express 5, Node 22
 
 ## Preisfindung
 
-Für jede Position gilt der **günstigste gültige** Preis aus: Listenpreis der Preisliste des
-Kunden, Staffelpreis, Kundenpreis, Vertragspreis, Aktion. Die Herkunft wird je Position
+Feste Rangfolge: **Vertragspreis → Kundenpreis → Staffelpreis** (wenn günstiger als die Liste)
+**→ Listenpreis**. Eine laufende Aktion gilt, wenn sie günstiger ist. Die Herkunft wird je Position
 gespeichert und im Portal angezeigt; *Intern → Preise → Preis prüfen* erklärt jede Entscheidung.
 
 ## Bestellablauf

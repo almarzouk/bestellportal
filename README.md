@@ -18,7 +18,7 @@ schreibgeschützt, jede Nacht zurückgesetzt. Zugänge: [DEMO_USERS.md](DEMO_USE
 | Bereich | Was BestellPortal kann |
 | --- | --- |
 | Katalog | 1.100+ Artikel mit Varianten, Gebinden und Mindestmengen, Filter nach Kategorie, Marke und Merkmalen, Volltextsuche, Datenblätter, Verfügbarkeit mit nächstem Wareneingang |
-| Preise | Kundenindividuell: Preisliste, Staffel-, Kunden- und Vertragspreise, befristete Aktionen; immer gilt der günstigste gültige Preis, die Herkunft steht an jeder Position |
+| Preise | Kundenindividuell: Preisliste, Staffel-, Kunden- und Vertragspreise, befristete Aktionen; feste Rangfolge Vertrag → Kundenpreis → Staffel → Liste, eine Aktion gilt, wenn sie günstiger ist; die Herkunft steht an jeder Position |
 | Bestellen | Warenkorb, Schnellbestellung per Artikelnummer oder CSV, Bestelllisten, Wunschliefertermin, Kostenstellen, Rechnung oder Vorkasse, Idempotenz gegen Doppelbestellungen |
 | Freigaben | Regeln je Kunde (Bestelllimit je Person, Wert ab X €, Budget je Kostenstelle) mit Vier-Augen-Prinzip |
 | Kreditrahmen | Prüfung bei jeder Bestellung, Kreditsperre mit begründeter Freigabe durch den Innendienst, Kontoauszug im Portal |
@@ -94,7 +94,7 @@ make e2e         # Playwright gegen laufende Dienste (E2E_PASSWORD = SEED_STAFF_
 
 BestellPortal is a B2B ordering portal for a (fictional) German food-service wholesaler. Business
 customers order at their negotiated prices (price lists, tier, customer, contract and promotional
-prices; the cheapest valid one wins), with approval rules, cost-centre budgets and credit limits.
+prices; fixed precedence, promotions apply when cheaper), with approval rules, cost-centre budgets and credit limits.
 Inside sales handle order intake, partial shipments, backorders, invoices (PDF and XRechnung),
 returns and quotes; field sales use a mobile PWA for visits and on-site orders. An ERP connects
 via scoped API keys, HMAC-signed webhooks with retries, and CSV imports. Stack: Express 5 +
