@@ -27,6 +27,11 @@ services:
   erp:
     image: bestellportal-api:latest
     command: ["node", "dist/erp-mock/server.js"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4311/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     restart: unless-stopped
     environment:
       ERP_MOCK_PORT: "4311"
