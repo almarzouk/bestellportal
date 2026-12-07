@@ -1,0 +1,34 @@
+# Abhängigkeiten und Builds
+node_modules/
+.next/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Umgebungen und Geheimnisse
+.env
+.env.*
+!.env.example
+
+# Lokale Datenbanken und Daten
+.localdb*/
+*.sql.gz
+backups/
+
+# Testausgaben
+test-results/
+playwright-report/
+blob-report/
+
+# Editoren und Werkzeuge
+.DS_Store
+.idea/
+.vscode/
+.claude/
+.cursor/
+.codex/
+CLAUDE.md
+AGENTS.md
+*.log
+scratch/
