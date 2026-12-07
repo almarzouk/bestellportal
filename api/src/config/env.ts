@@ -28,9 +28,9 @@ if (!parsed.success) {
 }
 if (parsed.data.NODE_ENV === 'production') {
   const problems = [
-    /change-me/.test(parsed.data.JWT_SECRET) && 'JWT_SECRET ist noch der Beispielwert.',
+    /change-me|^</.test(parsed.data.JWT_SECRET) && 'JWT_SECRET ist noch der Beispielwert.',
     !parsed.data.COOKIE_SECURE && 'COOKIE_SECURE muss in Produktion true sein.',
-    /change-me/.test(parsed.data.SEED_STAFF_PASSWORD ?? '') &&
+    /change-me|^</.test(parsed.data.SEED_STAFF_PASSWORD ?? '') &&
       'SEED_STAFF_PASSWORD ist noch der Beispielwert.',
     !parsed.data.APP_ORIGIN.startsWith('https://') && 'APP_ORIGIN muss in Produktion mit https:// beginnen.',
   ].filter(Boolean);

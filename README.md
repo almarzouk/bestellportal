@@ -65,7 +65,8 @@ docker compose run --rm api node dist/seed/run.js
 Ohne Docker (Node 22, PostgreSQL läuft lokal oder eingebettet über `npm run db:local`):
 
 ```bash
-cd api && cp .env.example .env && npm ci && npm run db:migrate && npm run db:seed && npm run dev
+cd api && cp .env.example .env   # Platzhalter in .env ausfüllen
+cd api && npm ci && npm run db:migrate && npm run db:seed && npm run dev
 cd frontend && npm ci && npm run dev
 ```
 
