@@ -1,4 +1,4 @@
-# Komplettes System lokal: docker compose up --build
+# Komplettes System lokal: cp .env.compose.example .env, Platzhalter ausfüllen, dann docker compose up --build
 # Danach einmalig Demodaten: docker compose run --rm api node dist/seed/run.js
 name: bestellportal
 
@@ -7,7 +7,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: bestellportal
-      POSTGRES_PASSWORD: bestellportal-local
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?in .env setzen}
       POSTGRES_DB: bestellportal
     volumes: [pg_data:/var/lib/postgresql/data]
     healthcheck:
@@ -21,12 +21,12 @@ services:
       postgres: { condition: service_healthy }
     environment:
       NODE_ENV: development
-      DATABASE_URL: postgres://bestellportal:bestellportal-local@postgres:5432/bestellportal
-      JWT_SECRET: local-docker-secret-change-me-0123456789abcdef # gitleaks:allow (nur lokal)
+      DATABASE_URL: postgres://bestellportal:${POSTGRES_PASSWORD}@postgres:5432/bestellportal
+      JWT_SECRET: ${JWT_SECRET:?in .env setzen}
       APP_ORIGIN: http://localhost:3310
       COOKIE_SECURE: "false"
       DEMO_MODE: "true"
-      SEED_STAFF_PASSWORD: Lokal-Intern-2026 # gitleaks:allow (nur lokal)
+      SEED_STAFF_PASSWORD: ${SEED_STAFF_PASSWORD:?in .env setzen}
       ERP_MOCK_URL: http://erp:4311
     ports: ["4310:4310"]
 

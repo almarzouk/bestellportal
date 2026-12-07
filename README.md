@@ -58,6 +58,7 @@ Details: [Architektur](docs/architektur.md) · [ERP-Anbindung](docs/erp-integrat
 Mit Docker:
 
 ```bash
+cp .env.compose.example .env   # Platzhalter ausfüllen
 docker compose up --build
 docker compose run --rm api node dist/seed/run.js
 ```
