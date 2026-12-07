@@ -11,7 +11,7 @@
 import 'dotenv/config';
 import express from 'express';
 import { randomInt } from 'node:crypto';
-import { verifySignature } from '../services/webhook.service.js';
+import { verifySignature } from '../lib/webhook-signature.js';
 
 const port = Number(process.env.ERP_MOCK_PORT ?? 4311);
 const failRate = Number(process.env.ERP_MOCK_FAIL_RATE ?? 0);
