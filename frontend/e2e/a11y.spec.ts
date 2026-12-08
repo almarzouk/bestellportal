@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { loginApi, USERS } from "./helpers";
 
 const pages: { user?: string; paths: string[] }[] = [
-  { paths: ["/login", "/registrieren", "/impressum"] },
+  { paths: ["/", "/login", "/registrieren", "/impressum"] },
   { user: USERS.demoBuyer, paths: ["/portal", "/portal/katalog", "/portal/warenkorb", "/portal/bestellungen", "/portal/rechnungen", "/portal/angebote"] },
   { user: USERS.demoInside, paths: ["/intern", "/intern/bestellungen", "/intern/kunden", "/intern/versand", "/intern/berichte"] },
   { user: USERS.demoField, paths: ["/aussendienst", "/aussendienst/kunden", "/aussendienst/besuche"] },

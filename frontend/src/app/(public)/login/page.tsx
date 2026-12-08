@@ -1,62 +1,26 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Building2, Headset, KeyRound, ShieldCheck, Truck, UserCheck, Users } from "lucide-react";
+import { ArrowRight, KeyRound } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { errorMessage, Field, SubmitButton } from "@/components/app/form";
+import { DemoAccountList, useDemoAccounts, useSignIn } from "@/components/app/demo-login";
+import { Field, SubmitButton } from "@/components/app/form";
 import { Input } from "@/components/ui/input";
-import { api } from "@/lib/api";
-import { homeFor, meQueryKey, type Me } from "@/lib/session";
 
 const schema = z.object({
   email: z.string().trim().email("Bitte eine gültige E-Mail-Adresse eingeben."),
   password: z.string().min(1, "Bitte das Passwort eingeben."),
 });
 
-interface DemoAccount {
-  role: string;
-  label: string;
-  portal: string;
-  email: string;
-  password: string;
-}
-
-const icons: Record<string, React.ComponentType<{ className?: string }>> = {
-  buyer: Users,
-  approver: UserCheck,
-  customer_admin: Building2,
-  inside_sales: Headset,
-  field_sales: Truck,
-  admin: ShieldCheck,
-};
-
 function LoginForm() {
-  const router = useRouter();
   const params = useSearchParams();
-  const qc = useQueryClient();
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const demo = useQuery({ queryKey: ["demo-accounts"], queryFn: () => api<DemoAccount[]>("/auth/demo-accounts") });
+  const { signIn, error, busy } = useSignIn(params.get("weiter"));
+  const demo = useDemoAccounts();
   const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { email: "", password: "" } });
-
-  async function signIn(email: string, password: string, key: string) {
-    setError(null);
-    setBusy(key);
-    try {
-      const me = await api<Me>("/auth/login", { method: "POST", body: { email, password } });
-      qc.setQueryData(meQueryKey, me);
-      const next = params.get("weiter");
-      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : homeFor(me));
-    } catch (e) {
-      setError(errorMessage(e));
-      setBusy(null);
-    }
-  }
 
   return (
     <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_1.1fr] lg:py-16">
@@ -102,34 +66,7 @@ function LoginForm() {
         <p className="mt-2 text-sm text-muted-foreground">
           Wählen Sie eine Rolle, um das Portal mit Beispieldaten zu erkunden. Demo-Konten können alles ansehen, aber nichts ändern.
         </p>
-        {demo.data && demo.data.length > 0 ? (
-          <ul className="mt-5 grid gap-2 sm:grid-cols-2">
-            {demo.data.map((a) => {
-              const Icon = icons[a.role] ?? Users;
-              return (
-                <li key={a.email}>
-                  <button
-                    type="button"
-                    onClick={() => signIn(a.email, a.password, a.email)}
-                    disabled={busy !== null}
-                    className="group flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left transition-colors hover:border-primary/40 hover:bg-primary-soft/40 disabled:opacity-60"
-                  >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground">
-                      <Icon className="size-4" aria-hidden />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-medium">{a.label}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{a.portal}</span>
-                    </span>
-                    <ArrowRight className="ml-auto size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="mt-5 rounded-xl border border-dashed p-4 text-sm text-muted-foreground">Auf dieser Instanz sind keine Demo-Konten freigeschaltet.</p>
-        )}
+        <DemoAccountList accounts={demo.data} busy={busy} onSignIn={(a) => signIn(a.email, a.password, a.email)} />
         <dl className="mt-6 grid grid-cols-3 gap-3 text-center">
           {[
             ["1.100+", "Artikel"],
